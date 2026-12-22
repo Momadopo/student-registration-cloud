@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% from "_fields.html" import student_fields with context %}
+{% block title %}Overview · Campus Registry{% endblock %}
+{% block content %}
+  <section class="page-head" id="overview">
+    <div>
+      <h1>Student overview</h1>
+      <p>Manage enrollment and keep student records up to date.</p>
+    </div>
+    <a href="#registration" class="button button-primary"><span aria-hidden="true">＋</span> New student</a>
+  </section>
+
+  <section class="stats" aria-label="Enrollment summary">
+    <div class="stat">
+      <div class="stat-top"><span>Total students</span><span class="stat-mark stat-mark-total" aria-hidden="true">▦</span></div>
+      <strong class="stat-value">{{ stats.total }}</strong>
+      <span class="stat-caption">All registered records</span>
+    </div>
+    <div class="stat">
+      <div class="stat-top"><span>Active students</span><span class="stat-mark stat-mark-active" aria-hidden="true">✓</span></div>
+      <strong class="stat-value">{{ stats.active }}</strong>
+      <span class="stat-caption">Currently enrolled</span>
+    </div>
+    <div class="stat">
+      <div class="stat-top"><span>Graduated</span><span class="stat-mark stat-mark-graduated" aria-hidden="true">↗</span></div>
+      <strong class="stat-value">{{ stats.graduated }}</strong>
+      <span class="stat-caption">Completed studies</span>
+    </div>
+  </section>
+  
+  <div class="content-grid">
+    <section class="panel records" id="records">
+      <div class="panel-heading">
+        <div>
+          <h2>Student records</h2>
+          <p>View, search, edit and manage enrollment.</p>
+        </div>
+        <span class="count">{{ students|length }} shown</span>
+      </div>
+      <form class="filters" action="{{ url_for('index') }}#records" method="get" role="search">
+        <div class="search-field">
+          <label class="sr-only" for="q">Search by name, ID or email</label>
+          <input type="search" name="q" id="q" value="{{ q }}" placeholder="Search name, ID or email">
+        </div>
+        <div class="filter-field">
+          <label class="sr-only" for="department-filter">Filter by department</label>
+          <select name="department" id="department-filter">
+            <option value="">All departments</option>
+            {% for choice in departments %}
+              <option value="{{ choice }}" {% if department == choice %}selected{% endif %}>{{ choice }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="button button-secondary">Search</button>
+        {% if q or department %}<a class="clear-link" href="{{ url_for('index') }}#records">Reset</a>{% endif %}
+      </form>
+
+      {% if students %}
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Student records table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Student</th>
+              <th scope="col">Department / year</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="actions-heading">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for student in students %}
+            <tr>
+              <td>
+                <div class="student-cell">
+                  <span class="avatar" aria-hidden="true">{{ student.full_name[:1]|upper }}</span>
+                  <div class="student-detail">
+                    <strong>{{ student.full_name }}</strong>
+                    <span class="student-id">{{ student.student_number }} · {{ student.email }}</span>
+                  </div>
+                </div>
+              </td>
+              <td><div class="department-name">{{ student.department }}</div><span class="cell-secondary">Year {{ student.year }}</span></td>
+              <td><span class="status status-{{ student.status|lower|replace(' ','-') }}"><span aria-hidden="true"></span>{{ student.status }}</span></td>
+              <td>
+                <div class="row-actions">
+                  <a href="{{ url_for('edit',id=student.id) }}" class="text-button" aria-label="Edit {{ student.full_name }}">Edit</a>
+                  <form action="{{ url_for('delete',id=student.id) }}" method="post" data-confirm="Delete {{ student.full_name }}? This action cannot be undone.">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="text-button text-danger" aria-label="Delete {{ student.full_name }}">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="empty">
+          <div class="empty-mark" aria-hidden="true">▦</div>
+          {% if q or department %}
+            <h3>No matching records</h3>
+            <p>Try another search or remove your department filter.</p>
+            <a href="{{ url_for('index') }}#records" class="button button-secondary">Clear filters</a>
+          {% else %}
+            <h3>No students registered yet</h3>
+            <p>Register your first student using the form.</p>
+            <a href="#registration" class="button button-secondary">Add a student</a>
+          {% endif %}
+        </div>
+      {% endif %}
+      <div class="panel-foot">Showing {{ students|length }} of {{ stats.total }} students</div>
+    </section>
+
+    <section class="panel registration" id="registration">
+      <div class="panel-heading">
+        <div>
+          <h2>Register student</h2>
+          <p>Add a student to the registry.</p>
+        </div>
+      </div>
+      <form class="entry-form" method="post" action="{{ url_for('add') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {{ student_fields() }}
+        <button class="button button-primary form-submit" type="submit">Register student <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="form-note">Use a unique student ID. Lab demo records only.</p>
+    </section>
+  </div>
+{% endblock %}
+

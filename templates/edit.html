@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_fields.html" import student_fields with context %}
+{% block title %}Edit student · Campus Registry{% endblock %}
+{% block breadcrumb %}Edit student{% endblock %}
+{% block content %}
+  <section class="page-head edit-head">
+    <div>
+      <a class="back-link" href="{{ url_for('index') }}#records">← Student records</a>
+      <h1>Edit student</h1>
+      <p>Update the student's enrollment details.</p>
+    </div>
+  </section>
+  <div class="edit-layout">
+    <section class="panel edit-panel">
+      <div class="panel-heading">
+        <div><h2>Student information</h2><p>All fields are required.</p></div>
+      </div>
+      <form class="entry-form edit-form" action="{{ url_for('edit',id=student.id) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {{ student_fields(student) }}
+        <div class="edit-actions">
+          <a class="button button-secondary" href="{{ url_for('index') }}#records">Cancel</a>
+          <button class="button button-primary" type="submit">Save changes</button>
+        </div>
+      </form>
+    </section>
+    <section class="panel profile-panel" aria-label="Current student record">
+      <div class="panel-heading">
+        <div><h2>Current record</h2><p>Details before editing.</p></div>
+      </div>
+      <div class="profile-main">
+        <span class="avatar avatar-large" aria-hidden="true">{{ student.full_name[:1]|upper }}</span>
+        <h3>{{ student.full_name }}</h3>
+        <p>{{ student.student_number }}</p>
+        <span class="status status-{{ student.status|lower|replace(' ','-') }}"><span aria-hidden="true"></span>{{ student.status }}</span>
+      </div>
+      <dl class="profile-details">
+        <dt>Email</dt><dd>{{ student.email }}</dd>
+        <dt>Department</dt><dd>{{ student.department }}</dd>
+        <dt>Academic year</dt><dd>Year {{ student.year }}</dd>
+      </dl>
+    </section>
+  </div>
+{% endblock %}
